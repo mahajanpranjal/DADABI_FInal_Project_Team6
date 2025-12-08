@@ -1,0 +1,67 @@
+Source application side objects,,,,,Transformation logic,,,Target side objects,,
+sno,Table Name,Column Name,Data type,,Transformation used if any,Comments,,Table Name,Column Name,Data Type
+1,silver_title_basics,tconst,String,,Direct Mapping,Renamed for clarity,,dim_title,title_id,String
+2,silver_title_basics,titleType,String,,Direct Mapping,,,dim_title,title_type,String
+3,silver_title_basics,primaryTitle,String,,Direct Mapping,,,dim_title,primary_title,String
+4,silver_title_basics,originalTitle,String,,Direct Mapping,,,dim_title,original_title,String
+5,silver_title_basics,isAdult,Integer,,Direct Mapping,,,dim_title,is_adult,Integer
+6,silver_title_basics,startYear,Integer,,Direct Mapping,,,dim_title,start_year,Integer
+7,silver_title_basics,endYear,Integer,,Direct Mapping,,,dim_title,end_year,Integer
+8,silver_title_basics,n/a,n/a,,current_timestamp(),System generated,,dim_title,created_dt,Timestamp
+9,silver_title_basics,n/a,n/a,,Hardcoded value,Team6,,dim_title,created_by,String
+10,silver_name_basics,nconst,String,,Direct Mapping,Renamed for clarity,,dim_person,person_id,String
+11,silver_name_basics,primaryName,String,,Direct Mapping,,,dim_person,primary_name,String
+12,silver_name_basics,birthYear,Integer,,Direct Mapping,,,dim_person,birth_year,Integer
+13,silver_name_basics,deathYear,Integer,,Direct Mapping,,,dim_person,death_year,Integer
+14,silver_name_basics,n/a,n/a,,current_timestamp(),System generated,,dim_person,created_dt,Timestamp
+15,silver_name_basics,n/a,n/a,,Hardcoded value,Team6,,dim_person,created_by,String
+16,silver_iso_countries,region_code,String,,Direct Mapping,Renamed for clarity,,dim_region,region_id,String
+17,silver_iso_countries,region_name,String,,Direct Mapping,,,dim_region,region_name,String
+18,silver_iso_countries,n/a,n/a,,current_timestamp(),System generated,,dim_region,created_dt,Timestamp
+19,silver_iso_countries,n/a,n/a,,Hardcoded value,Team6,,dim_region,created_by,String
+20,silver_iso_languages,language_code,String,,Direct Mapping,Renamed for clarity,,dim_language,language_id,String
+21,silver_iso_languages,language_name,String,,Direct Mapping,,,dim_language,language_name,String
+22,silver_iso_languages,n/a,n/a,,current_timestamp(),System generated,,dim_language,created_dt,Timestamp
+23,silver_iso_languages,n/a,n/a,,Hardcoded value,Team6,,dim_language,created_by,String
+24,silver_bridge_title_genres,Derived,n/a,,Surrogate Key,"md5(concat(title_key, genre_name))",,bridge_genre,bridge_genre_key,String
+25,silver_bridge_title_genres,tconst,String,,Direct Mapping,FK to dim_title,,bridge_genre,title_key,String
+26,silver_bridge_title_genres,genre,String,,Direct Mapping,,,bridge_genre,genre_name,String
+27,silver_bridge_title_genres,n/a,n/a,,current_timestamp(),System generated,,bridge_genre,created_dt,Timestamp
+28,silver_bridge_title_genres,n/a,n/a,,Hardcoded value,Team6,,bridge_genre,created_by,String
+29,silver_title_principals,Derived,n/a,,Surrogate Key,"md5(concat(title_key, person_key, character_name))",,bridge_char,bridge_char_key,String
+30,silver_title_principals,tconst,String,,Direct Mapping,FK to dim_title,,bridge_char,title_key,String
+31,silver_title_principals,nconst,String,,Direct Mapping,FK to dim_person,,bridge_char,person_key,String
+32,silver_title_principals,characters,String,,Filter,Exclude where characters is NULL or 'Unknown',,bridge_char,character_name,String
+33,silver_title_principals,ordering,Integer,,Direct Mapping,,,bridge_char,ordering,Integer
+34,silver_title_principals,n/a,n/a,,current_timestamp(),System generated,,bridge_char,created_dt,Timestamp
+35,silver_title_principals,n/a,n/a,,Hardcoded value,Team6,,bridge_char,created_by,String
+36,silver_title_principals | silver_bridge_title_crew,Derived,n/a,,Surrogate Key,"md5(concat(title_key, person_key, job_category))",,bridge_title_profess,bridge_profess_key,String
+37,silver_title_principals | silver_bridge_title_crew,tconst,String,,Union,Source A and B,,bridge_title_profess,title_key,String
+38,silver_title_principals | silver_bridge_title_crew,nconst,String,,Union,Source A and B,,bridge_title_profess,person_key,String
+39,silver_title_principals | silver_bridge_title_crew,category / role,String,,Mapping,Mapped category (A) and role (B),,bridge_title_profess,job_category,String
+40,silver_title_principals | silver_bridge_title_crew,job / role,String,,Mapping,Mapped job (A) or repeats role (B),,bridge_title_profess,specific_job,String
+41,silver_title_principals | silver_bridge_title_crew,n/a,n/a,,current_timestamp(),System generated,,bridge_title_profess,created_dt,Timestamp
+42,silver_title_principals | silver_bridge_title_crew,n/a,n/a,,Hardcoded value,Team6,,bridge_title_profess,created_by,String
+43,silver_title_basics | silver_title_ratings,Derived,n/a,,Surrogate Key,md5(title_key),,fact_title_rating,fact_rating_key,String
+44,silver_title_basics | silver_title_ratings,tconst,String,,Inner Join,Join key across basics and ratings,,fact_title_rating,title_key,String
+45,silver_title_basics,startYear,Integer,,Direct Mapping,From silver_title_basics,,fact_title_rating,release_year,Integer
+46,silver_title_basics,runtimeMinutes,Integer,,Direct Mapping,From silver_title_basics,,fact_title_rating,runtime_minutes,Integer
+47,silver_title_ratings,averageRating,Double,,Direct Mapping,From silver_title_ratings,,fact_title_rating,avg_rating,Double
+48,silver_title_ratings,numVotes,Integer,,Direct Mapping,From silver_title_ratings,,fact_title_rating,num_votes,Integer
+49,silver_title_basics | silver_title_ratings,n/a,n/a,,current_timestamp(),System generated,,fact_title_rating,created_dt,Timestamp
+50,silver_title_basics | silver_title_ratings,n/a,n/a,,Hardcoded value,Team6,,fact_title_rating,created_by,String
+51,silver_title_episode,Derived,n/a,,Surrogate Key,md5(episode_title_key),,fact_tv_episodes,fact_episode_key,String
+52,silver_title_episode,tconst,String,,Direct Mapping,PK for the episode,,fact_tv_episodes,episode_title_key,String
+53,silver_title_episode,parentTconst,String,,Direct Mapping,FK to dim_title (Parent Show),,fact_tv_episodes,parent_title_key,String
+54,silver_title_episode,seasonNumber,Integer,,Direct Mapping,,,fact_tv_episodes,season_number,Integer
+55,silver_title_episode,episodeNumber,Integer,,Direct Mapping,,,fact_tv_episodes,episode_number,Integer
+56,silver_title_episode,n/a,n/a,,current_timestamp(),System generated,,fact_tv_episodes,created_dt,Timestamp
+57,silver_title_episode,n/a,n/a,,Hardcoded value,Team6,,fact_tv_episodes,created_by,String
+58,silver_title_akas,Derived,n/a,,Surrogate Key,"md5(concat(title_key, region_key, language_key, local_title))",,fact_regional_releases,fact_release_key,String
+59,silver_title_akas,titleId,String,,Direct Mapping,FK to dim_title,,fact_regional_releases,title_key,String
+60,silver_title_akas,region,String,,Direct Mapping,FK to dim_region,,fact_regional_releases,region_key,String
+61,silver_title_akas,language,String,,Direct Mapping,FK to dim_language,,fact_regional_releases,language_key,String
+63,silver_title_akas,ordering,Integer,,Direct Mapping,Priority order of the title in that region,,fact_regional_releases,ordering,Integer
+64,silver_title_akas,isOriginalTitle,Integer,,Direct Mapping,Flag (0/1),,fact_regional_releases,is_original_title,Integer
+65,silver_title_akas,n/a,n/a,,current_timestamp(),System generated,,fact_regional_releases,created_dt,Timestamp
+66,silver_title_akas,n/a,n/a,,Hardcoded value,Team6,,fact_regional_releases,created_by,String
